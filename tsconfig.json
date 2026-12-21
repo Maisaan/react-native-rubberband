@@ -1,0 +1,14 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": false,
+    "allowJs": false,
+    "allowImportingTsExtensions": false,
+    "declaration": true,
+    "jsx": "react-jsx",
+    "rootDir": "src",
+    "outDir": "build"
+  },
+  "include": ["src"]
+}

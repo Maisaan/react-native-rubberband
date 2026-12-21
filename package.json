@@ -1,0 +1,46 @@
+{
+  "name": "react-native-rubberband",
+  "version": "0.1.0",
+  "description": "iOS-style rubber-band pull on Android, so one custom pull-to-refresh spinner works on both platforms",
+  "main": "build/index.js",
+  "react-native": "src/index.ts",
+  "types": "build/index.d.ts",
+  "files": [
+    "build",
+    "src",
+    "android/src",
+    "android/build.gradle",
+    "expo-module.config.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p example",
+    "prepack": "pnpm build"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "android",
+    "pull-to-refresh",
+    "rubber-band",
+    "overscroll"
+  ],
+  "license": "MIT",
+  "packageManager": "pnpm@11.8.0",
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "expo": "~58.1.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-worklets": "^0.13.3",
+    "typescript": "~6.0.3"
+  },
+  "peerDependencies": {
+    "expo": ">=58",
+    "react": ">=19",
+    "react-native": ">=0.88",
+    "react-native-reanimated": ">=4.7",
+    "react-native-worklets": ">=0.13"
+  }
+}

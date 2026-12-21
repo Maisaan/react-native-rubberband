@@ -1,0 +1,26 @@
+{
+  "name": "rubberband-example",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "expo": "~58.1.4",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-rubberband": "workspace:*",
+    "react-native-worklets": "0.13.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "e2e:build": "cd android && EXPO_PUBLIC_E2E=1 ./gradlew :app:createBundleReleaseJsAndAssets --rerun :app:assembleRelease",
+    "e2e": "node --test --test-reporter=spec e2e/pull-to-refresh.test.mjs"
+  },
+  "private": true
+}
