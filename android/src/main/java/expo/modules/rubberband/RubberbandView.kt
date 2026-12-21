@@ -27,7 +27,7 @@ private const val UP = 1
 private const val DOWN = -1
 
 class RubberbandView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
-  var triggerDistance = 0f
+  var triggerDistance: Float? = null
   var holdDistance = 0f
     set(value) {
       if (field == value) return
@@ -60,6 +60,7 @@ class RubberbandView(context: Context, appContext: AppContext) : ExpoView(contex
   private var spring: CriticallyDampedSpring? = null
   private var springStartNanos = 0L
 
+  private var isDispatchingTouch = false
   private var isTouching = false
   private var hasDragged = false
   private var wasHeldAtTouchStart = false
@@ -72,20 +73,17 @@ class RubberbandView(context: Context, appContext: AppContext) : ExpoView(contex
   private var anchorX = 0f
   private var anchorY = 0f
 
+  private val triggerPoint get() = triggerDistance ?: uikitTrigger(list?.height ?: height)
   private val isListAtTop get() = list?.scrollY == 0
   private val restingPull get() = if (isHeld) holdDistance else 0f
-  private val rubberBand get() = RubberBand(restingPull, height.coerceAtLeast(1).toFloat())
+  private val rubberBand get() = RubberBand(holdDistance, height.coerceAtLeast(1).toFloat())
 
   fun applyRefreshing() {
     if (!isRefreshingUnapplied) return
     isRefreshingUnapplied = false
     if (refreshing == isHeld) return
     isHeld = refreshing
-    when {
-      isTouching -> fingerTravel = rubberBand.fingerTravel(pull)
-      isListAtTop -> settle(restingPull)
-      else -> settle(0f)
-    }
+    if (!isTouching) settle(if (isListAtTop) restingPull else 0f)
   }
 
   // region Touch lifecycle
@@ -95,7 +93,9 @@ class RubberbandView(context: Context, appContext: AppContext) : ExpoView(contex
       MotionEvent.ACTION_DOWN -> grab()
       MotionEvent.ACTION_MOVE -> resumeNestedScrollAtTop()
     }
+    isDispatchingTouch = true
     val handled = super.dispatchTouchEvent(event)
+    isDispatchingTouch = false
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> if (!handled) release(canTrigger = false)
       MotionEvent.ACTION_UP -> release(canTrigger = true)
@@ -147,7 +147,7 @@ class RubberbandView(context: Context, appContext: AppContext) : ExpoView(contex
     }
 
     val velocity = releaseVelocity * rubberBand.displacementPerFingerPixel(fingerTravel)
-    val isTriggering = canTrigger && !wasHeldAtTouchStart && !isHeld && pull >= triggerDistance
+    val isTriggering = canTrigger && !wasHeldAtTouchStart && !isHeld && pull >= triggerPoint
     if (isTriggering) {
       isHeld = true
       onTrigger(Unit)
@@ -183,6 +183,12 @@ class RubberbandView(context: Context, appContext: AppContext) : ExpoView(contex
     if (pull <= 0) return false
     releaseVelocity = -velocityY
     return true
+  }
+
+  /** Gesture Handler's lists get touches directly, so the end of their nested scroll is the only sign of a release. */
+  override fun onStopNestedScroll(child: View) {
+    super.onStopNestedScroll(child)
+    if (!isDispatchingTouch) release(canTrigger = true)
   }
 
   private fun resumeNestedScrollAtTop() {

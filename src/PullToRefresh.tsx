@@ -20,7 +20,7 @@ export type PullToRefreshProps = {
   refreshing?: boolean;
   /** Draws your spinner. Defaults to an ActivityIndicator that fades in as you pull. */
   renderIndicator?: (pull: PullIndicatorProps) => ReactNode;
-  /** Android only: how far the content must be pulled, in dp, for a release to refresh. Default 80. */
+  /** Android only: how far the content must be pulled, in dp, for a release to refresh. Defaults to iOS's distance. */
   triggerDistance?: number;
   /** Android only: how far the content stays open, in dp, while refreshing. Default 60. */
   holdDistance?: number;
@@ -29,8 +29,7 @@ export type PullToRefreshProps = {
   children: ReactElement;
 };
 
-// UIKit picks its own distances and exposes neither, so these are estimates.
-const UIKIT_DISTANCES = { trigger: 80, hold: 60 };
+const UIKIT_HOLD_DISTANCE = 60;
 
 const renderDefaultIndicator = (pull: PullIndicatorProps) => <DefaultPullIndicator {...pull} />;
 
@@ -38,17 +37,15 @@ export function PullToRefresh({
   onRefresh,
   refreshing = false,
   renderIndicator = renderDefaultIndicator,
-  triggerDistance = 80,
+  triggerDistance,
   holdDistance = 60,
   style,
   children,
 }: PullToRefreshProps) {
+  const hold = Platform.OS === 'ios' ? UIKIT_HOLD_DISTANCE : Math.max(0, holdDistance);
   const pullDistance = useSharedValue(0);
-  const { trigger, hold } =
-    Platform.OS === 'ios'
-      ? UIKIT_DISTANCES
-      : { trigger: Math.max(1, triggerDistance), hold: Math.max(0, holdDistance) };
-  const progress = useDerivedValue(() => Math.min(pullDistance.value / trigger, 1));
+  const triggerPoint = useSharedValue(Infinity);
+  const progress = useDerivedValue(() => Math.min(pullDistance.value / triggerPoint.value, 1));
 
   const [answeredTriggers, setAnsweredTriggers] = useState(0);
   const [isPending, setIsPending] = useState(false);
@@ -72,7 +69,8 @@ export function PullToRefresh({
     <View style={[styles.container, style]}>
       <PullArea
         pullDistance={pullDistance}
-        triggerDistance={trigger}
+        triggerPoint={triggerPoint}
+        triggerDistance={triggerDistance === undefined ? undefined : Math.max(1, triggerDistance)}
         holdDistance={hold}
         refreshing={isRefreshing}
         answeredTriggers={answeredTriggers}

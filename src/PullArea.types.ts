@@ -7,7 +7,10 @@ export type ListProps = Omit<ScrollViewProps, 'ref'> & { ref?: Ref<unknown> };
 export type PullAreaProps = {
   children: ReactElement<ListProps>;
   pullDistance: SharedValue<number>;
-  triggerDistance: number;
+  /** The pull that refreshes. Each platform sets it along with `pullDistance`. */
+  triggerPoint: SharedValue<number>;
+  /** Undefined follows UIKit. */
+  triggerDistance: number | undefined;
   holdDistance: number;
   refreshing: boolean;
   /** Bumped per trigger, so a refresh that never sets `refreshing` still closes the list. */

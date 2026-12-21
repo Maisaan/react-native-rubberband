@@ -3,14 +3,22 @@ import { RefreshControl } from 'react-native';
 import { useAnimatedScrollHandler } from 'react-native-reanimated';
 
 import type { PullAreaProps } from './PullArea.types';
+import { uikitTrigger } from './uikitTrigger';
 import { useFollowedList, useListRef } from './useFollowedList';
 
 /** UIKit owns the pull, trigger, hold and close. Its own spinner is invisible, so ours shows instead. */
-export function PullArea({ children: list, pullDistance, refreshing, onTrigger }: PullAreaProps) {
+export function PullArea({
+  children: list,
+  pullDistance,
+  triggerPoint,
+  refreshing,
+  onTrigger,
+}: PullAreaProps) {
   const listRef = useListRef();
   const restingInset = list.props.contentInset?.top ?? 0;
 
   const trackPull = useAnimatedScrollHandler((event) => {
+    triggerPoint.value = uikitTrigger(event.layoutMeasurement.height);
     pullDistance.value = Math.max(0, -(event.contentOffset.y + restingInset));
   });
   const clearPull = useCallback(() => {

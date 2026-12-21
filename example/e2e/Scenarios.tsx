@@ -11,6 +11,10 @@ import {
   View,
   type HostInstance,
 } from 'react-native';
+import {
+  FlatList as GestureHandlerFlatList,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
 import { PullToRefresh } from 'react-native-rubberband';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
@@ -60,6 +64,8 @@ function Scenario({ params }: { params: Params }) {
   const listTop = useRef<HostInstance>(null);
   const resolveRefresh = useRef<(() => void) | null>(null);
   const pull = useRef<SharedValue<number> | null>(null);
+  const progress = useRef<SharedValue<number> | null>(null);
+  const indicatorRenders = useRef(0);
 
   const trackList = useCallback((instance: any) => {
     list.current = instance;
@@ -118,7 +124,9 @@ function Scenario({ params }: { params: Params }) {
       const report = (gap: string) =>
         setProbe(
           `measuredGap=${gap} pull=${Math.round(pull.current?.value ?? 0)} ` +
-            `lowest=${Math.round(lowestOffset.current)} refs=${attachedRefs.current}`
+            `lowest=${Math.round(lowestOffset.current)} refs=${attachedRefs.current} ` +
+            `renders=${indicatorRenders.current} ` +
+            `progress=${Math.round((progress.current?.value ?? 0) * 100)}`
         );
       if (!firstRow.current) report('none');
       firstRow.current?.measureInWindow((_rowX, rowY) =>
@@ -128,7 +136,7 @@ function Scenario({ params }: { params: Params }) {
   };
 
   return (
-    <View style={styles.screen}>
+    <GestureHandlerRootView style={styles.screen}>
       <View style={styles.toolbar}>
         <Button label="Go" onPress={go} />
         <Button label="End" onPress={end} />
@@ -144,12 +152,15 @@ function Scenario({ params }: { params: Params }) {
         refreshing={refreshing}
         onRefresh={onRefresh}
         holdDistance={holdDistance}
-        triggerDistance={Number(params.trigger ?? 80)}
+        triggerDistance={params.trigger ? Number(params.trigger) : undefined}
+        style={params.height ? { flex: 0, height: Number(params.height) } : undefined}
         renderIndicator={
           params.spinner === 'default'
             ? undefined
             : (indicator) => {
                 pull.current = indicator.pullDistance;
+                progress.current = indicator.progress;
+                indicatorRenders.current += 1;
                 return <TickSpinner {...indicator} />;
               }
         }>
@@ -163,7 +174,7 @@ function Scenario({ params }: { params: Params }) {
           onOffset={(y) => (lowestOffset.current = Math.min(lowestOffset.current, y))}
         />
       </PullToRefresh>
-    </View>
+    </GestureHandlerRootView>
   );
 }
 
@@ -192,6 +203,17 @@ function ScenarioList({ ref, kind, rows, firstRow, onTap, onOffset, ...rest }: S
           sections={[{ title: 'Section', data: rows }]}
           keyExtractor={(row) => row}
           renderSectionHeader={() => <Text style={styles.header}>Header</Text>}
+          renderItem={({ item }) => renderRow(item)}
+        />
+      );
+    case 'gestureHandler':
+    case 'gestureHandlerShort':
+      return (
+        <GestureHandlerFlatList
+          {...rest}
+          ref={ref}
+          data={kind === 'gestureHandlerShort' ? rows.slice(0, 3) : rows}
+          keyExtractor={(row) => row}
           renderItem={({ item }) => renderRow(item)}
         />
       );

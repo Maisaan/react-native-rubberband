@@ -1,13 +1,21 @@
 package expo.modules.rubberband
 
+import com.facebook.react.uimanager.PixelUtil.dpToPx
 import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.max
 
 private const val UIKIT_RESISTANCE = 0.55f
+private const val UIKIT_TRIGGER_PER_LIST_HEIGHT = 0.2f
+private const val UIKIT_MIN_TRIGGER_DP = 75f
 private const val SPRING_RATE = 10f
 private const val SETTLED_PX = 0.5f
 
-/** Finger travel <-> content displacement. The first [freeDistance] px move 1:1, like a UIScrollView inset. */
+/** Keep in step with uikitTrigger.ts, which drives the spinner's progress. */
+internal fun uikitTrigger(listHeight: Int): Float =
+  max(UIKIT_MIN_TRIGGER_DP.dpToPx(), listHeight * UIKIT_TRIGGER_PER_LIST_HEIGHT)
+
+/** Finger travel <-> content displacement. The first [freeDistance] px move 1:1, as UIKit does for a refresh control's height. */
 internal class RubberBand(private val freeDistance: Float, private val viewHeight: Float) {
   fun displacement(fingerTravel: Float): Float {
     if (fingerTravel <= freeDistance) return fingerTravel

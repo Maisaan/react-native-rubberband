@@ -4,15 +4,23 @@ import { StyleSheet, type ViewProps } from 'react-native';
 import { useAnimatedScrollHandler } from 'react-native-reanimated';
 
 import type { PullAreaProps } from './PullArea.types';
+import { uikitTrigger } from './uikitTrigger';
 import { useFollowedList, useListRef } from './useFollowedList';
 
 const NativeRubberbandView: ComponentType<
-  ViewProps & Omit<PullAreaProps, 'pullDistance' | 'children'>
+  ViewProps & Omit<PullAreaProps, 'pullDistance' | 'triggerPoint' | 'children'>
 > = requireNativeView('Rubberband');
 
-export function PullArea({ children: list, pullDistance, ...nativeProps }: PullAreaProps) {
+export function PullArea({
+  children: list,
+  pullDistance,
+  triggerPoint,
+  ...nativeProps
+}: PullAreaProps) {
+  const { triggerDistance } = nativeProps;
   const listRef = useListRef();
   const trackPull = useAnimatedScrollHandler((event) => {
+    triggerPoint.value = triggerDistance ?? uikitTrigger(event.layoutMeasurement.height);
     pullDistance.value = Math.max(0, -event.contentOffset.y);
   });
   const onRemove = useCallback(() => {

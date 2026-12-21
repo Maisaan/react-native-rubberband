@@ -11,8 +11,8 @@ class RubberbandModule : Module() {
     View(RubberbandView::class) {
       Events("onTrigger")
 
-      Prop("triggerDistance") { view: RubberbandView, distance: Float ->
-        view.triggerDistance = distance.dpToPx()
+      Prop("triggerDistance") { view: RubberbandView, distance: Float? ->
+        view.triggerDistance = distance?.dpToPx()
       }
 
       Prop("holdDistance") { view: RubberbandView, distance: Float ->

@@ -5,8 +5,9 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const AGENT_DEVICE = process.env.AGENT_DEVICE ?? 'agent-device';
 const APP_ID = 'expo.modules.rubberband.example';
-const FINGER_X = 540;
-const PIXELS_PER_DP = Number(process.env.E2E_DENSITY ?? 420) / 160;
+export const IS_IOS = process.env.E2E_PLATFORM === 'ios';
+const PIXELS_PER_DP = IS_IOS ? 1 : Number(process.env.E2E_DENSITY ?? 420) / 160;
+const FINGER_X = Math.round(205 * PIXELS_PER_DP);
 
 export { sleep };
 
@@ -29,13 +30,19 @@ export async function openScenario(params = {}) {
   const url = `rubberband-example://e2e?${decodeURIComponent(query)}`;
   await agentDevice('open', APP_ID, url);
   const nodes = await waitForNodes((all) => all.some((node) => node.label?.startsWith('probe none')));
-  const listTop = nodes.find((node) => node.label === 'list top').rect;
+  const listTop = labelled(nodes, 'list top').rect;
   listTopPixels = listTop.y + listTop.height;
 }
 
 async function nodes() {
   const { data } = JSON.parse(await agentDevice('snapshot', '--json'));
-  return data.nodes.filter((node) => node.bundleId === APP_ID);
+  return IS_IOS ? data.nodes : data.nodes.filter((node) => node.bundleId === APP_ID);
+}
+
+/** iOS containers repeat their first child's label, so the real element is the innermost match. */
+function labelled(all, label) {
+  const isMatch = (node) => node.label === label;
+  return IS_IOS ? all.findLast(isMatch) : all.find(isMatch);
 }
 
 async function waitForNodes(isReady, timeoutMs = 8000) {
@@ -49,12 +56,13 @@ async function waitForNodes(isReady, timeoutMs = 8000) {
   }
 }
 
+export const screenPixels = (dp) => String(Math.round(dp * PIXELS_PER_DP));
 const toDp = (pixels) => pixels / PIXELS_PER_DP;
 const toPixels = (dp) => Math.round(listTopPixels + dp * PIXELS_PER_DP);
 
 /** Where a row starts below the list's top edge, in dp, or null when it is not on screen. */
 export async function rowTop(label) {
-  const row = (await nodes()).find((node) => node.label === label);
+  const row = labelled(await nodes(), label);
   return row ? toDp(row.rect.y - listTopPixels) : null;
 }
 
@@ -80,7 +88,7 @@ export async function probe() {
 }
 
 export async function press(label) {
-  const { rect } = (await nodes()).find((node) => node.label === label);
+  const { rect } = labelled(await nodes(), label);
   await agentDevice(
     'press',
     String(Math.round(rect.x + rect.width / 2)),
@@ -99,5 +107,5 @@ export async function drag(from, ...steps) {
   await agentDevice('gesture', 'path', JSON.stringify({ durationMs: offsetMs, samples }));
 }
 
-export const pullPastTrigger = () => drag(100, [400, 340], [150, 340]);
+export const pullPastTrigger = () => drag(100, [500, 540], [150, 540]);
 export const settled = () => sleep(1000);
