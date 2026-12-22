@@ -36,7 +36,7 @@ function MySpinner({ progress, refreshing }: PullIndicatorProps) {
 | --- | --- | --- |
 | `onRefresh` | required | Return a promise to hold the list open until it settles |
 | `refreshing` | `false` | Holds the list open while true. Set it synchronously in `onRefresh` if you don't return a promise |
-| `renderIndicator` | fading `ActivityIndicator` | Receives `{ progress, pullDistance, refreshing }` |
+| `renderIndicator` | fading `ActivityIndicator` | Receives `{ progress, pullDistance, refreshing }`. `null` draws none, for a spinner you place yourself |
 | `triggerDistance` | same as iOS | Android only. Pull needed for a release to refresh, in dp |
 | `holdDistance` | `60` | Android only. Gap kept open while refreshing, in dp |
 | `style` | | Style for the container, which is `flex: 1` |

@@ -1,7 +1,13 @@
 {
   "name": "react-native-rubberband",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "iOS-style rubber-band pull on Android, so one custom pull-to-refresh spinner works on both platforms",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Maisaan/react-native-rubberband.git"
+  },
+  "homepage": "https://github.com/Maisaan/react-native-rubberband#readme",
+  "bugs": "https://github.com/Maisaan/react-native-rubberband/issues",
   "main": "build/index.js",
   "react-native": "src/index.ts",
   "types": "build/index.d.ts",

@@ -18,8 +18,8 @@ export type PullToRefreshProps = {
   onRefresh: () => unknown;
   /** Holds the list open while true. Optional when `onRefresh` returns a promise. */
   refreshing?: boolean;
-  /** Draws your spinner. Defaults to an ActivityIndicator that fades in as you pull. */
-  renderIndicator?: (pull: PullIndicatorProps) => ReactNode;
+  /** Draws your spinner. Defaults to an ActivityIndicator that fades in as you pull; `null` draws none. */
+  renderIndicator?: ((pull: PullIndicatorProps) => ReactNode) | null;
   /** Android only: how far the content must be pulled, in dp, for a release to refresh. Defaults to iOS's distance. */
   triggerDistance?: number;
   /** Android only: how far the content stays open, in dp, while refreshing. Default 60. */
@@ -77,9 +77,11 @@ export function PullToRefresh({
         onTrigger={handleTrigger}>
         {children as ReactElement<ListProps>}
       </PullArea>
-      <PullIndicatorSlot pullDistance={pullDistance} holdDistance={hold}>
-        {renderIndicator({ progress, pullDistance, refreshing: isRefreshing })}
-      </PullIndicatorSlot>
+      {renderIndicator && (
+        <PullIndicatorSlot pullDistance={pullDistance} holdDistance={hold}>
+          {renderIndicator({ progress, pullDistance, refreshing: isRefreshing })}
+        </PullIndicatorSlot>
+      )}
     </View>
   );
 }
